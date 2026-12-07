@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对话页设计稿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #fff; --ink: #000; --bg: #e8e8e8; --note: #555; }
+  body { margin: 0; padding: 24px 16px; background: var(--bg); font-family: "Noto Sans SC", "PingFang SC", sans-serif; color: #222; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 28px 0 4px; }
+  p { margin: 4px 0 16px; color: var(--note); font-size: 14px; line-height: 1.6; max-width: 800px; }
+  .screen { width: 800px; max-width: 100%; aspect-ratio: 4 / 3; background: var(--paper); box-shadow: 0 2px 12px rgba(0,0,0,.15); border: 6px solid #333; border-radius: 6px; }
+  .screen svg { width: 100%; height: 100%; display: block; }
+  .num { font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight: 600; }
+  .zh { font-family: "Noto Sans SC", "PingFang SC", sans-serif; }
+  ul { font-size: 14px; color: var(--note); line-height: 1.8; padding-left: 20px; max-width: 800px; }
+  .faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; max-width: 800px; }
+  .face { background: #fff; border: 1px solid #bbb; border-radius: 6px; padding: 8px; text-align: center; font-size: 13px; color: #333; }
+  .face svg { width: 100%; display: block; }
+  .face code { color: var(--note); font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>对话页设计稿（400×300 横屏，按 2 倍放大显示）</h1>
+<p>照参考图的左右两栏布局。左边是机器人脸：黑底上一对白色圆角眼睛，不画嘴，靠眼睛的形状表达情绪（参考 Grok 机器人那类“只有眼睛”的脸）；下面是声波条和状态。右边是小智回答的字幕，最多 6 行（不显示孩子说的话）。画面已用阈值滤镜去掉灰色，接近真机效果。</p>
+
+<div class="screen">
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 模拟 1 位黑白屏：灰度 → 阈值 -->
+    <filter id="mono" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="discrete" tableValues="0 1"/>
+        <feFuncG type="discrete" tableValues="0 1"/>
+        <feFuncB type="discrete" tableValues="0 1"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+  <g filter="url(#mono)">
+    <rect width="400" height="300" fill="#fff"/>
+
+    <!-- ===== 状态栏 0–34（和时钟页一样） ===== -->
+    <rect x="6" y="5" width="58" height="25" rx="4" fill="#000"/>
+    <text x="35" y="25" text-anchor="middle" class="zh" font-size="20" font-weight="500" fill="#fff">对话</text>
+    <g transform="translate(262,8)" fill="none" stroke="#000" stroke-width="2">
+      <path d="M2 7 H7 L13 2 V18 L7 13 H2 Z" fill="#000" stroke="none"/>
+      <path d="M16 6 Q19 10 16 14"/>
+      <path d="M19 3 Q24 10 19 17"/>
+    </g>
+    <g transform="translate(294,8)" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round">
+      <path d="M1 7 Q12 -2 23 7"/>
+      <path d="M5 11 Q12 5 19 11"/>
+      <path d="M9 15 Q12 12.5 15 15"/>
+      <circle cx="12" cy="18" r="1.6" fill="#000" stroke="none"/>
+    </g>
+    <text x="356" y="25" text-anchor="end" class="num" font-size="17" fill="#000">86%</text>
+    <g transform="translate(360,10)">
+      <rect x="0" y="0" width="30" height="15" rx="2" fill="none" stroke="#000" stroke-width="2"/>
+      <rect x="30" y="4.5" width="3" height="6" fill="#000"/>
+      <rect x="3" y="3" width="5" height="9" fill="#000"/>
+      <rect x="9.5" y="3" width="5" height="9" fill="#000"/>
+      <rect x="16" y="3" width="5" height="9" fill="#000"/>
+      <rect x="22.5" y="3" width="4" height="9" fill="#000"/>
+    </g>
+    <line x1="0" y1="35" x2="400" y2="35" stroke="#000" stroke-width="2"/>
+
+    <!-- ===== 左栏 0–150：脸 + 声波 + 状态 ===== -->
+    <line x1="150" y1="35" x2="150" y2="300" stroke="#000" stroke-width="2"/>
+    <rect x="10" y="44" width="130" height="156" rx="14" fill="#000"/>
+    <g id="mainFace"></g>
+    <!-- 声波条（说话 / 听的时候跳动） -->
+    <g fill="#fff">
+      <rect x="39" y="176" width="5" height="6"/>
+      <rect x="49" y="172" width="5" height="14"/>
+      <rect x="59" y="167" width="5" height="24"/>
+      <rect x="69" y="170" width="5" height="18"/>
+      <rect x="79" y="164" width="5" height="30"/>
+      <rect x="89" y="170" width="5" height="18"/>
+      <rect x="99" y="172" width="5" height="14"/>
+      <rect x="109" y="176" width="5" height="6"/>
+    </g>
+    <rect x="10" y="208" width="130" height="30" rx="5" fill="#000"/>
+    <text x="75" y="231" text-anchor="middle" class="zh" font-size="22" font-weight="500" fill="#fff">正在回答</text>
+    <text x="16" y="264" class="zh" font-size="18" fill="#000">说“你好小智”</text>
+    <text x="16" y="288" class="zh" font-size="18" fill="#000">随时唤醒或打断</text>
+
+    <!-- ===== 右栏 150–400：字幕 ===== -->
+    <!-- 小智的回答：左边竖线，22px，最多 6 行（不显示孩子说的话，琼哥定 2026-12-07） -->
+    <rect x="160" y="46" width="4" height="208" fill="#000"/>
+    <text x="172" y="65" class="zh" font-size="22" fill="#000">小智</text>
+    <text class="zh" font-size="22" fill="#000">
+      <tspan x="172" y="97">明天通州是晴天，不会</tspan>
+      <tspan x="172" y="127">下雨。最低零下 2 度，</tspan>
+      <tspan x="172" y="157">早上上学记得穿厚外套</tspan>
+      <tspan x="172" y="187">和戴帽子哦！放学回家</tspan>
+      <tspan x="172" y="217">别忘了先写作业，做完</tspan>
+      <tspan x="172" y="247">再来找我聊天吧。</tspan>
+    </text>
+    <!-- 底栏 -->
+    <line x1="160" y1="264" x2="400" y2="264" stroke="#000" stroke-width="2"/>
+    <text x="162" y="290" class="num" font-size="18" fill="#000">11:09</text>
+    <text x="392" y="290" text-anchor="end" class="zh" font-size="18" fill="#000">说“再见”结束</text>
+  </g>
+</svg>
+</div>
+
+<h2>表情（眼睛）</h2>
+<p>小智服务器每句话会带一个表情名（共 21 个），设备按名字换眼睛。下面画了 12 种，其余的就近归到其中一种（见每格下的名字）。真机上眨眼、说话时眼睛轻微上下跳，用定时器换帧做；反射屏刷新慢，动画只做 2–3 帧。</p>
+<div class="faces" id="faces"></div>
+
+<h2>状态</h2>
+<ul>
+  <li><b>待命</b>（idle）：眼睛 neutral，隔几秒眨一下；声波条隐藏；状态条“待命中”。一段时间没动静就回到时钟页（现在的逻辑）。</li>
+  <li><b>正在听</b>（listening）：眼睛睁大一点；声波条跟着孩子的声音跳；状态条“正在听”。右栏不显示孩子说的话（框太小，琼哥定 2026-12-07）。</li>
+  <li><b>思考中</b>：眼睛 thinking（往右上看）；状态条“想一想…”。</li>
+  <li><b>正在回答</b>（speaking）：眼睛按服务器给的表情；声波条跳；右栏显示回答，太长就只留最后几行。</li>
+  <li><b>被拦住</b>（待办没做完，见需求 §4）：眼睛 sad；状态条“先做待办”；右栏大字“先把待办做完哦”。</li>
+</ul>
+<ul>
+  <li><b>字体</b>：回答正文 22px、其余 18px，都用另外生成的字库（时钟页那套）。状态栏和时钟页一致，左上标签写“对话”。</li>
+  <li><b>右下角</b>：参考图是“连续对话已开启”，这里换成“说‘再见’结束”，对孩子更直白。可以改。</li>
+</ul>
+
+<script>
+// 眼睛：以 (cx,cy) 为两眼中心，白色画在黑底上
+const W = 30, H = 44, GAP = 20, R = 9;
+const rect = (x, y, w, h, r = R) => `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${r}" fill="#fff"/>`;
+const arc = (x, y) => `<path d="M${x - 13} ${y + 6} Q${x} ${y - 18} ${x + 13} ${y + 6}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`;
+const slant = (x, y, outerHigh, side) => {
+  // side: -1 左眼, 1 右眼；outerHigh=true 外侧高（生气），false 外侧低（难过）
+  const o = side * 15, i = -side * 15;
+  const yo = outerHigh ? y - 22 : y - 6, yi = outerHigh ? y - 6 : y - 22;
+  return `<path d="M${x + o} ${yo} L${x + i} ${yi} L${x + i} ${y + 22} L${x + o} ${y + 22} Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>`;
+};
+const heart = (x, y) => `<path d="M${x} ${y + 14} C${x - 22} ${y} ${x - 14} ${y - 18} ${x} ${y - 8} C${x + 14} ${y - 18} ${x + 22} ${y} ${x} ${y + 14} Z" fill="#fff"/>`;
+
+const FACES = {
+  neutral:   (cx, cy) => rect(cx - GAP, cy, W, H) + rect(cx + GAP, cy, W, H),
+  happy:     (cx, cy) => arc(cx - GAP, cy) + arc(cx + GAP, cy),
+  laughing:  (cx, cy) => arc(cx - GAP, cy - 6) + arc(cx + GAP, cy - 6) + `<path d="M${cx - 12} ${cy + 18} H${cx + 12} Q${cx} ${cy + 36} ${cx - 12} ${cy + 18} Z" fill="#fff"/>`,
+  sad:       (cx, cy) => slant(cx - GAP, cy, false, -1) + slant(cx + GAP, cy, false, 1),
+  crying:    (cx, cy) => slant(cx - GAP, cy, false, -1) + slant(cx + GAP, cy, false, 1) + `<path d="M${cx + GAP + 14} ${cy + 26} q4 8 0 11 q-4 -3 0 -11 Z" fill="#fff" stroke="#fff" stroke-width="2"/>`,
+  angry:     (cx, cy) => slant(cx - GAP, cy, true, -1) + slant(cx + GAP, cy, true, 1),
+  surprised: (cx, cy) => `<circle cx="${cx - GAP}" cy="${cy - 4}" r="17" fill="#fff"/><circle cx="${cx + GAP}" cy="${cy - 4}" r="17" fill="#fff"/><circle cx="${cx}" cy="${cy + 28}" r="5" fill="#fff"/>`,
+  thinking:  (cx, cy) => rect(cx - GAP + 6, cy - 8, W - 4, H - 10) + rect(cx + GAP + 6, cy - 8, W - 4, H - 10),
+  winking:   (cx, cy) => rect(cx - GAP, cy, W, H) + arc(cx + GAP, cy),
+  sleepy:    (cx, cy) => rect(cx - GAP, cy + 10, W, 6, 3) + rect(cx + GAP, cy + 10, W, 6, 3) + `<text x="${cx + 34}" y="${cy - 16}" font-family="Montserrat,Arial" font-weight="600" font-size="14" fill="#fff">z</text><text x="${cx + 42}" y="${cy - 26}" font-family="Montserrat,Arial" font-weight="600" font-size="10" fill="#fff">z</text>`,
+  loving:    (cx, cy) => heart(cx - GAP, cy) + heart(cx + GAP, cy),
+  confused:  (cx, cy) => rect(cx - GAP, cy, W, H) + rect(cx + GAP, cy + 8, 22, 24, 7),
+};
+const ALIASES = {
+  neutral: "neutral, relaxed", happy: "happy, confident, delicious", laughing: "laughing, funny, silly",
+  sad: "sad, embarrassed", crying: "crying", angry: "angry", surprised: "surprised, shocked",
+  thinking: "thinking", winking: "winking, kissy", sleepy: "sleepy", loving: "loving", confused: "confused",
+  // cool 没单独画，归 neutral
+};
+
+// 主画面：正在回答，用 happy
+document.getElementById("mainFace").innerHTML = FACES.happy(75, 104);
+
+const grid = document.getElementById("faces");
+for (const [name, draw] of Object.entries(FACES)) {
+  grid.insertAdjacentHTML("beforeend",
+    `<div class="face"><svg viewBox="0 0 130 120"><rect width="130" height="120" rx="12" fill="#000"/>${draw(65, 58)}</svg>
+     <div>${name}</div><code>${ALIASES[name]}</code></div>`);
+}
+</script>
+</body>
+</html>

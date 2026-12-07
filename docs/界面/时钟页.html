@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>时钟页设计稿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #fff; --ink: #000; --bg: #e8e8e8; --note: #555; }
+  body { margin: 0; padding: 24px 16px; background: var(--bg); font-family: "Noto Sans SC", "PingFang SC", sans-serif; color: #222; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { margin: 4px 0 16px; color: var(--note); font-size: 14px; line-height: 1.6; }
+  .screen { width: 800px; max-width: 100%; aspect-ratio: 4 / 3; background: var(--paper); box-shadow: 0 2px 12px rgba(0,0,0,.15); border: 6px solid #333; border-radius: 6px; }
+  .screen svg { width: 100%; height: 100%; display: block; }
+  .num { font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight: 600; }
+  .zh { font-family: "Noto Sans SC", "PingFang SC", sans-serif; }
+  ul { font-size: 14px; color: var(--note); line-height: 1.8; padding-left: 20px; max-width: 800px; }
+</style>
+</head>
+<body>
+<h1>时钟页设计稿（400×300 横屏，按 2 倍放大显示）</h1>
+<p>屏幕只有黑白两色，下面的画面已经用阈值滤镜去掉了灰色，接近真机效果。字号按设备上能用的字体来定：中文 30px（小智自带）和 22px（要另外生成），时间数字 120px。</p>
+
+<div class="screen">
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 模拟 1 位黑白屏：灰度 → 阈值 -->
+    <filter id="mono" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="discrete" tableValues="0 1"/>
+        <feFuncG type="discrete" tableValues="0 1"/>
+        <feFuncB type="discrete" tableValues="0 1"/>
+      </feComponentTransfer>
+    </filter>
+  </defs>
+  <g filter="url(#mono)">
+    <rect width="400" height="300" fill="#fff"/>
+
+    <!-- ===== 状态栏 0–34 ===== -->
+    <rect x="6" y="5" width="58" height="25" rx="4" fill="#000"/>
+    <text x="35" y="25" text-anchor="middle" class="zh" font-size="20" font-weight="500" fill="#fff">时钟</text>
+
+    <!-- 音量 -->
+    <g transform="translate(262,8)" fill="none" stroke="#000" stroke-width="2">
+      <path d="M2 7 H7 L13 2 V18 L7 13 H2 Z" fill="#000" stroke="none"/>
+      <path d="M16 6 Q19 10 16 14"/>
+      <path d="M19 3 Q24 10 19 17"/>
+    </g>
+    <!-- WiFi -->
+    <g transform="translate(294,8)" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round">
+      <path d="M1 7 Q12 -2 23 7"/>
+      <path d="M5 11 Q12 5 19 11"/>
+      <path d="M9 15 Q12 12.5 15 15"/>
+      <circle cx="12" cy="18" r="1.6" fill="#000" stroke="none"/>
+    </g>
+    <!-- 电量 -->
+    <text x="356" y="25" text-anchor="end" class="num" font-size="17" fill="#000">86%</text>
+    <g transform="translate(360,10)">
+      <rect x="0" y="0" width="30" height="15" rx="2" fill="none" stroke="#000" stroke-width="2"/>
+      <rect x="30" y="4.5" width="3" height="6" fill="#000"/>
+      <rect x="3" y="3" width="5" height="9" fill="#000"/>
+      <rect x="9.5" y="3" width="5" height="9" fill="#000"/>
+      <rect x="16" y="3" width="5" height="9" fill="#000"/>
+      <rect x="22.5" y="3" width="4" height="9" fill="#000"/>
+    </g>
+    <line x1="0" y1="35" x2="400" y2="35" stroke="#000" stroke-width="2"/>
+
+    <!-- ===== 日期 ===== -->
+    <rect x="82" y="42" width="236" height="32" rx="4" fill="#000"/>
+    <text x="200" y="66" text-anchor="middle" class="zh" font-size="22" font-weight="500" fill="#fff"><tspan class="num">2026/12/07</tspan>  星期一</text>
+
+    <!-- ===== 时间（时:分 120px，不显示秒） ===== -->
+    <text x="200" y="168" text-anchor="middle" class="num" font-size="120" fill="#000" letter-spacing="-2">11:09</text>
+
+    <!-- ===== 农历 ===== -->
+    <text x="200" y="200" text-anchor="middle" class="zh" font-size="24" fill="#000">农历十月廿九</text>
+
+    <!-- ===== 底部三格 214–300 ===== -->
+    <line x1="0" y1="214" x2="400" y2="214" stroke="#000" stroke-width="2"/>
+    <line x1="133" y1="214" x2="133" y2="300" stroke="#000" stroke-width="2"/>
+    <line x1="267" y1="214" x2="267" y2="300" stroke="#000" stroke-width="2"/>
+
+    <!-- 格 1：室外天气 -->
+    <text x="10" y="240" class="zh" font-size="20" fill="#000">通州 多云</text>
+    <g transform="translate(10,252)" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="10" r="6"/>
+      <path d="M11 0 V2 M2 10 H4 M4.5 3.5 L6 5 M17.5 3.5 L16 5"/>
+      <path d="M8 30 H28 A6 6 0 0 0 28 18 A8 8 0 0 0 13 17 A6.5 6.5 0 0 0 8 30 Z" fill="#fff"/>
+    </g>
+    <text x="50" y="284" class="num" font-size="28" fill="#000">3℃</text>
+
+    <!-- 格 2：空气质量 -->
+    <text x="143" y="240" class="zh" font-size="20" fill="#000">空气质量</text>
+    <text x="143" y="284" class="num" font-size="28" fill="#000">46</text>
+    <text x="186" y="284" class="zh" font-size="26" font-weight="500" fill="#000">优</text>
+
+    <!-- 格 3：室内温湿度 -->
+    <text x="277" y="240" class="zh" font-size="20" fill="#000">室内温湿度</text>
+    <text x="277" y="284" class="num" font-size="28" fill="#000">22°</text>
+    <text x="333" y="284" class="num" font-size="28" fill="#000">45%</text>
+  </g>
+</svg>
+</div>
+
+<ul>
+  <li><b>状态栏</b>：左边黑底白字是页面名（以后的待办、单词页同一位置换字）；右边依次是音量、WiFi、电量百分比和电池图标。</li>
+  <li><b>日期</b>：黑底反白条，“年/月/日 星期”。</li>
+  <li><b>时间</b>：只显示时:分（不显示秒），120px 居中，每分钟刷新。</li>
+  <li><b>农历</b>：时间下方居中。</li>
+  <li><b>格 1 室外天气</b>：城市 + 天气文字；下方天气图标（真机用和风天气官方图标）+ 室外温度。</li>
+  <li><b>格 2 空气质量</b>：AQI 数值 + 等级（优 / 良 / 轻度 / 中度 / 重度 / 严重）。</li>
+  <li><b>格 3 室内</b>：板载传感器的温度和湿度。</li>
+</ul>
+</body>
+</html>
