@@ -24,3 +24,6 @@ tools/.cache/
 firmware/.sim/
 firmware/wokwi/shots/
 firmware/wokwi/chip/*.wasm
+
+# v2：小智源码是独立 git 仓（在它自己的分支上改），不进本仓
+xiaozhi/
