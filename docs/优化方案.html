@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v2 优化方案</title>
+<style>
+  :root {
+    --bg: #f4f4f2; --paper: #fff; --ink: #1d1d1f; --note: #5a5a60; --line: #d6d6d2;
+    --accent: #2f5fd0; --accent-bg: #e9effc; --warn: #a0521b; --warn-bg: #fbf0e6;
+    --ok: #2e7d4f; --ok-bg: #e7f4ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16171a; --paper: #1f2024; --ink: #ececef; --note: #a3a3ab; --line: #34353b;
+      --accent: #8aaaf5; --accent-bg: #222b40; --warn: #f0a46a; --warn-bg: #3a2a1d;
+      --ok: #7fd1a0; --ok-bg: #1c3326;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.7 -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 28px 16px 80px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  .sub { color: var(--note); font-size: 14px; margin: 0 0 18px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 12px 0; }
+  .tag { display: inline-block; font-size: 12px; line-height: 1; padding: 4px 7px; border-radius: 5px; margin-right: 4px; vertical-align: 1px; white-space: nowrap; }
+  .t-must { background: var(--accent-bg); color: var(--accent); }
+  .t-q { background: var(--warn-bg); color: var(--warn); }
+  .t-ok { background: var(--ok-bg); color: var(--ok); }
+  .t-chg { background: var(--warn-bg); color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; background: var(--paper); font-size: 14px; margin: 8px 0 14px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  code { font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  .note { color: var(--note); font-size: 14px; }
+  .callout { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+  .callout.ok { border-color: var(--ok); background: var(--ok-bg); }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+  .node { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 14px; }
+  .node.future { border-style: dotted; color: var(--note); }
+  .arrow { color: var(--note); }
+  nav ol { margin: 6px 0 0; padding-left: 22px; columns: 2; font-size: 14px; }
+  @media (max-width: 640px) { nav ol { columns: 1; } }
+  ol.q > li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<main>
+<h1>v2 优化方案：待办 · 单词 · 设置 · 手机管理</h1>
+<p class="sub">状态：<b>已确认</b>，第 8 版（2026-12-07）。需求.md、决策记录.md、hardware.md、单词页和设置页效果图已按本方案更新；代码从阶段 0 开始。<br>
+标签：<span class="tag t-must">必做</span>
+<span class="tag t-q">待定</span>（需要琼哥拍板，见第 9 节）
+<span class="tag t-chg">改决定</span>（推翻了 需求.md 里已经定的内容）</p>
+
+<div class="card">
+<b>第 2 版相对第 1 版的变化（琼哥定，2026-12-07）</b>
+<ul>
+  <li>去掉小智考单词。待办里只有「读单词」一条，由设备自动打勾。旧的 <code>self.get_today_words</code> 工具一起删掉。</li>
+  <li>单词发音：家长在电脑上用 TTS 合成，再通过管理网页上传到设备。不再用有道接口，也不再生成固件内置的发音包。</li>
+  <li>存储：插 TF 卡扩展，<b>不再改分区</b>，所以也不用整片擦除 flash、重新配网。</li>
+</ul>
+<b>第 3 版的变化（琼哥定，2026-12-07）</b>
+<ul>
+  <li>TTS 工具定为 <a href="https://github.com/LokerL/tts-vue">tts-vue</a>，核对结果见第 1 节和第 5 节。</li>
+  <li>单词页说「你好小智」直接拦下。</li>
+  <li>两遍之间停 5 秒。</li>
+  <li>字母按字母名读。</li>
+  <li>一定会插 TF 卡，手上有卡和读卡器。</li>
+  <li>设置页其余各项没问题；「换管理口令」改成去掉，口令固定（见第 6 节）。</li>
+</ul>
+<b>第 4 版的变化（琼哥定，2026-12-07）</b>
+<ul>
+  <li>读单词先做 A（设备读满 3 遍）。B（跟读检测）写清了思路和验证办法，以后再做。</li>
+  <li>字母是 26 个单独的音频，编进固件；单词用 tts-vue 生成。</li>
+  <li>管理网页改用 PIN 码登录，PIN 由琼哥设定，不进 git。</li>
+  <li>5 分钟没按键就停止朗读：同意。</li>
+</ul>
+<b>第 5 版的变化（琼哥定，2026-12-07）</b>
+<ul>
+  <li>不做跟读检测 B。单词页定位为「磨耳朵、洗脑」。</li>
+  <li>每周 7 个词，每天一个重点词听 10 遍，其他 6 个各听 3 遍（第 4 节）。</li>
+  <li>由此带来的调整（我提的，待确认，见第 9 节）：
+    <ul>
+      <li>BOOT 改成暂停 / 继续；</li>
+      <li>「5 分钟没按键就停」改成 28 遍听完以后才开始计时；</li>
+      <li>去掉 1、3、7、14 天复习。</li>
+    </ul>
+  </li>
+</ul>
+<b>第 6 版的变化（琼哥定，2026-12-07）</b>
+<ul>
+  <li>BOOT 暂停 / 继续：同意。</li>
+  <li>28 遍听完<b>直接停止朗读</b>，不再循环重点词；「5 分钟没按键就停」这条规则取消。</li>
+  <li>去掉 1、3、7、14 天复习。</li>
+  <li>播放顺序：先听重点词：同意。</li>
+  <li>周六、周日也要听单词、也有「读单词」待办。</li>
+  <li>tts-vue 实测可用。每个单词一个音频文件（第 5 节写清了批量模式就是这样）。</li>
+</ul>
+<b>第 7 版的变化（琼哥定，2026-12-07）</b>
+<ul>
+  <li>每周三晚上学新词，从周三晚到下周三晚是同一批词。方案里改成「单词周 = 周四到下周三」，起止细节待确认（Q2）。</li>
+  <li>听完后按 BOOT 重新听一遍、不计数：同意。</li>
+</ul>
+<b>第 8 版的变化（琼哥定，2026-12-07）</b>
+<ul>
+  <li>连续天数每天都算，不再跳过休息日。</li>
+  <li>新词从周四开始播。</li>
+  <li>每周最多 10 个词。</li>
+</ul>
+</div>
+
+<nav class="card"><b>目录</b>
+<ol>
+  <li><a href="#goal">需求理解与可行性核对</a></li>
+  <li><a href="#pages">页面与按键</a></li>
+  <li><a href="#gate">解锁规则</a></li>
+  <li><a href="#words">单词页：磨耳朵</a></li>
+  <li><a href="#tts">发音：电脑合成 → 上传</a></li>
+  <li><a href="#settings">设置页</a></li>
+  <li><a href="#web">管理网页</a></li>
+  <li><a href="#data">存储：TF 卡</a></li>
+  <li><a href="#questions">待定问题</a></li>
+  <li><a href="#phases">分阶段刷机计划</a></li>
+  <li><a href="#impact">对现有文档和代码的影响</a></li>
+</ol></nav>
+
+<!-- ============================================================ -->
+<h2 id="goal">1. 需求理解与可行性核对</h2>
+<p><b>最终目的</b>：家长在手机上设置每天的待办和每周要学的单词；孩子在设备上完成待办（读单词也是一项），做完才能和小智聊天、看宠物。</p>
+<div class="scroll"><table>
+<tr><th>#</th><th>要求</th><th>方案里怎么落地</th></tr>
+<tr><td>1</td><td>页面：时钟、待办、单词、小智对话、设置；以后加宠物</td><td>KEY 依次翻：时钟 → 待办 → 单词 →（宠物）→ 设置。对话页唤醒时才出现（第 2 节）</td></tr>
+<tr><td>2</td><td>待办没做完：不能对话、不能看宠物</td><td>沿用现有 <code>ChatAllowed()</code>，宠物页同一条规则（第 3 节）</td></tr>
+<tr><td>3</td><td>待办包含当天的单词阅读</td><td>有单词的日子自动多一条「读单词」，设备按朗读次数自动打勾（第 4 节）</td></tr>
+<tr><td>4</td><td><s>小智考单词</s></td><td>已去掉</td></tr>
+<tr><td>5</td><td>整词 + 字母拼读，用电脑 TTS 合成</td><td>电脑合成 → 转格式 → 管理网页上传 → 存在 TF 卡（第 5 节）</td></tr>
+<tr><td>6</td><td>设置页：设备管理 + 扫码管理</td><td>设置页显示二维码，扫码打开设备自带的管理网页（第 6、7 节）</td></tr>
+<tr><td>7</td><td>手机上设置待办和每周单词</td><td>管理网页：今天、待办模板、单词周计划（第 7 节）</td></tr>
+</table></div>
+
+<h3 id="check">可行性核对</h3>
+<p class="note">✅ = 已核对（看了代码、板子资料，或实际请求过）；🔶 = 看代码判断可行，但没在真机上跑过，放进阶段 0 验证；❓ = 缺信息，要琼哥提供。</p>
+<div class="scroll"><table>
+<tr><th>前提</th><th>结论</th><th>依据</th></tr>
+<tr><td>板子有 TF 卡槽</td><td>✅ 资料确认；🔶 实物和读写</td><td>Zephyr 的板子定义（DTS）里写的是 microSD，SDMMC 1 线模式：CMD=GPIO21，CLK=GPIO38，D0=GPIO39，最高 20MHz，<b>没有插卡检测脚</b>。这 3 个脚在小智的板子代码里都没被占用</td></tr>
+<tr><td>固件读写 TF 卡（FAT 文件系统）</td><td>✅ 方法成熟；🔶 和小智一起跑</td><td>ESP-IDF 标准功能（<code>esp_vfs_fat_sdmmc_mount</code>）。没有插卡检测，所以只在开机时挂载，不支持热插拔</td></tr>
+<tr><td>tts-vue 能批量导出、文件名能对上单词</td><td>✅</td><td>读了源码：批量模式下导入多个 txt 文件，<b>每个 txt 生成一个同名 mp3</b>（<code>jacket.txt</code> → <code>jacket.mp3</code>）。批量模式只出 mp3；单条模式可以选 mp3 或 wav，但文件名是时间戳，没法用</td></tr>
+<tr><td>tts-vue 现在还能不能用</td><td>✅ 琼哥实测可用（2026-12-07）</td><td>它调用的是微软的在线语音，要联网，不是本地模型。最后一版 1.9.15 发布于 2023-08，用的是非官方免费接口，以后可能失效。退路：填 Azure Key，或换同一作者 2026-04 发布的 <a href="https://github.com/LokerL/tts-vue-next">tts-vue-next</a></td></tr>
+<tr><td>设备能播的格式</td><td>✅ ogg/opus</td><td>小智的 <code>PlaySound</code> 只认 ogg/opus（16kHz 单声道，和自带的 <code>popup.ogg</code> 一样）。TTS 导出的文件要先在电脑上转一下（第 5 节）</td></tr>
+<tr><td>电脑上转格式</td><td>🔶 要装工具</td><td>用 ffmpeg 转。你的 Mac 现在没装 Homebrew 和 ffmpeg，要先装</td></tr>
+<tr><td>从 TF 卡读出来再播</td><td>🔶</td><td>一个词的文件只有几 KB，读进内存后交给 <code>PlaySound</code>，复用现有播放通路</td></tr>
+<tr><td>连续播放、随时停</td><td>🔶</td><td>看代码，<code>PlaySound</code> 是排队播放，<code>ResetDecoder()</code> 能清空队列</td></tr>
+<tr><td>设备上跑网页服务、接收上传</td><td>🔶</td><td>ESP-IDF 自带 <code>esp_http_server</code>，小智其他板子用过；有 8MB PSRAM，内存够</td></tr>
+<tr><td>设置页二维码</td><td>✅</td><td>LVGL 自带二维码组件（<code>LV_USE_QRCODE</code>），现在 sdkconfig 里没开，打开即可</td></tr>
+<tr><td>待办没完成时拦住对话</td><td>✅</td><td>现有 <code>ChatAllowed()</code> 已接在唤醒词和 BOOT 入口，实测过</td></tr>
+<tr><td>朗读时误触发唤醒词</td><td>🔶</td><td>要实测。在单词页上本来就拦对话，影响不大</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="pages">2. 页面与按键</h2>
+<div class="flow">
+  <span class="node">时钟</span><span class="arrow">→</span>
+  <span class="node">待办</span><span class="arrow">→</span>
+  <span class="node">单词</span><span class="arrow">→</span>
+  <span class="node future">宠物（以后）</span><span class="arrow">→</span>
+  <span class="node">设置</span><span class="arrow">→ 回到时钟</span>
+</div>
+<p class="note">待办页、设置页有光标：KEY 先移光标，光标在最后一项时再按才翻页（和现在的待办页一样）。对话页只在唤醒小智时出现，对话结束回到原来的页面。</p>
+<div class="scroll"><table>
+<tr><th>页面</th><th>KEY 短按</th><th>BOOT 短按</th><th>说「你好小智」</th></tr>
+<tr><td>时钟</td><td>翻页</td><td>开始对话（受解锁规则限制）</td><td>开始对话（受解锁规则限制）</td></tr>
+<tr><td>待办</td><td>光标下移 / 翻页</td><td>打勾或取消。「读单词」不能手动勾</td><td>同时钟</td></tr>
+<tr><td>单词</td><td>停止朗读并翻页</td><td>暂停 / 继续</td><td>直接拦下，不进对话，也不打断朗读（琼哥定）</td></tr>
+<tr><td>宠物（以后）</td><td>翻页</td><td>以后定</td><td>同时钟</td></tr>
+<tr><td>设置</td><td>光标下移 / 翻页</td><td>执行光标所在项</td><td>同时钟</td></tr>
+<tr><td>对话</td><td>不响应</td><td>结束对话（小智原有功能）</td><td>打断小智</td></tr>
+</table></div>
+<p class="note">BOOT 双击已经被小智用来开关回声消除，不另作他用。</p>
+
+<!-- ============================================================ -->
+<h2 id="gate">3. 解锁规则</h2>
+<div class="card">
+<p><span class="tag t-must">必做</span> 当天待办全部打勾（包括「读单词」），才能对话、看宠物。</p>
+<div class="scroll"><table>
+<tr><th>内容</th><th>待办没做完</th><th>待办全做完</th></tr>
+<tr><td>时钟、待办、设置页</td><td>可用</td><td>可用</td></tr>
+<tr><td>单词页 <span class="tag t-chg">改决定</span></td><td><b>可用</b>（读单词本身就是待办，不能锁）</td><td>可用</td></tr>
+<tr><td>小智对话（唤醒词、BOOT）</td><td>拦下，弹「还差 N 项，做完就能聊天」</td><td>可用</td></tr>
+<tr><td>宠物页（以后）</td><td>显示锁 +「先把待办做完哦」</td><td>可用</td></tr>
+</table></div>
+<p class="note"><b>休息日的变化</b>：v1 规则里「休息日 = 当天没有待办」，休息日不拦对话，也不影响连续天数。现在每天都有「读单词」（周六、周日也算，琼哥定），所以只要这周设了单词，就不再有「没有待办的日子」。结果是：
+<ul>
+  <li>每天都要听完单词才能聊天；</li>
+  <li>每天听完都能拿星星；</li>
+  <li>连续天数每天都算，不再跳过休息日 （琼哥定）。</li>
+</ul>
+这周没设单词、模板里当天也没任务时，仍按休息日处理。家长可以在管理网页上「临时放开」对话。</p>
+<p class="note">
+改决定：需求.md 原来写的是「待办没做完时单词页锁住」（2026-12-07），现在读单词成了待办，必须放开。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="words">4. 单词页：磨耳朵</h2>
+<div class="card">
+<p><b>定位</b>（琼哥定）：单词页是「磨耳朵、洗脑」，孩子只听，不检测跟读（不做 B）。</p>
+<p>每一遍：<b>整词</b>「jacket」→ <b>逐个读字母</b>「J · A · C · K · E · T」→ <b>再读一遍整词</b>「jacket」，然后停 5 秒。只读英文，字母按字母名读。</p>
+
+<h3>一周 7 个词，每天一个重点词</h3>
+<div class="scroll"><table>
+<tr><th>规则</th><th>内容</th></tr>
+<tr><td>家长设置</td><td>每周三晚上学新词后，设这一「单词周」的词，排好顺序（英文 + 中文）。<b>单词周 = 周四到下周三</b>，正好 7 天；新词从周四 04:00 换日后开始播，周三白天还听上一周的词（琼哥定）</td></tr>
+<tr><td>每天的重点词</td><td>按顺序轮：周四第 1 个，周五第 2 个……下周三第 7 个</td></tr>
+<tr><td>每天听多少</td><td><b>重点词 10 遍</b>，<b>其他 6 个词各 3 遍</b>（琼哥定），一共 28 遍</td></tr>
+<tr><td>播放顺序</td><td>先听重点词 10 遍，再按顺序听其他 6 个词，每个 3 遍（琼哥定）</td></tr>
+<tr><td>周六、周日</td><td>照常听，也照常生成「读单词」待办（琼哥定）</td></tr>
+<tr><td>大概要多久</td><td>一遍约 5–6 秒，加 5 秒停顿约 11 秒，28 遍约 <b>5 分钟</b></td></tr>
+<tr><td>词数</td><td><b>每周最多 10 个词</b>（琼哥定），网页上超过就不让保存。不满 7 个：重点词按顺序循环（比如 5 个词：下周二又轮到第 1 个，下周三第 2 个）。超过 7 个词：前 7 个轮当重点，其余只听 3 遍；每多一个词每天多约半分钟（10 个词每天 37 遍，约 7 分钟）</td></tr>
+<tr><td>这周没设词</td><td>单词页显示「这周还没有单词」，不生成「读单词」待办。家长当天补设后，立刻生效</td></tr>
+<tr><td>以前几周的词</td><td>不再复习。原来「1、3、7、14 天前的词今天复习」去掉 <span class="tag t-chg">改决定</span></td></tr>
+</table></div>
+
+<h3>「读单词」待办</h3>
+<p><span class="tag t-must">必做</span> 当天 28 遍全部听完，设备自动给「读单词」打勾（就是之前说的 A）。读到一半被打断的那一遍不算。中途离开单词页、断电，回来<b>接着上次的位置</b>继续。进度和其他待办存在一起。</p>
+
+<h3>按键和停止</h3>
+<div class="scroll"><table>
+<tr><th>情况</th><th>行为</th></tr>
+<tr><td>进入单词页</td><td>从今天的进度接着播，不用按键，自动一个词接一个词往下播</td></tr>
+<tr><td>BOOT</td><td>暂停 / 继续（琼哥定）。原来是「换下一个词」，现在播放顺序固定，换词会打乱计数</td></tr>
+<tr><td>KEY</td><td>立刻停下，翻页；进度保留</td></tr>
+<tr><td>28 遍听完以后</td><td>「读单词」打勾，<b>停止朗读</b>（琼哥定）。屏幕显示「今天的单词听完了」，按 KEY 切到别的页面。不再有「5 分钟没按键就停」这条规则</td></tr>
+<tr><td>听完后再进单词页</td><td>不自动播放，显示「今天的单词听完了」。按 BOOT 重新听今天的 28 遍，只是不再计数（琼哥定）</td></tr>
+<tr><td>说「你好小智」</td><td>直接拦下，不打断朗读（琼哥定）</td></tr>
+<tr><td>这个词没有发音文件</td><td>只拼字母，不读整词，照样计数；屏幕上标「缺发音」</td></tr>
+<tr><td>词里有 <code>-</code>、空格、<code>'</code></td><td>拼读时跳过（T-shirt → T S H I R T）</td></tr>
+</table></div>
+
+<h3>屏幕</h3>
+<ul>
+  <li>中间：当前在读的词（大）+ 中文；重点词加「今日重点」标签。</li>
+  <li>底栏：7 个点代表本周 7 个词，重点词的点标出来；右边显示「第 4 / 10 遍」「今天 12 / 28」。</li>
+  <li>去掉「🎤 说「考考我」」和「待办没做完」时的锁屏。</li>
+  <li>先改效果图 <code>docs/界面/单词页.html</code>，你确认了再写代码。</li>
+</ul>
+<p class="note">跟读检测（B）不做。之前查到的情况留个记录，以后真要做可以从这里开始：空闲时语音前端（AFE）也在算「有没有人说话」（VAD），只是结果没被用上；它受环境噪音影响，需要上真机测。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="tts">5. 发音：电脑合成 → 上传</h2>
+<div class="card">
+<h3>流程（按 tts-vue 的批量模式设计）</h3>
+<ol>
+  <li><b>准备文本</b>：跑仓库里的脚本，输入这周的单词，每个词生成一个 txt（<code>jacket.txt</code> 里只写 <code>jacket</code>）。tts-vue 的批量模式就是按 txt 文件名命名输出的。</li>
+  <li><b>合成</b>：在 tts-vue 里用「批量」导入这些 txt，选英文（en-US）声音，导出得到 <code>jacket.mp3</code> 等文件。</li>
+  <li><b>转格式</b>：再跑同一个脚本，用 ffmpeg 把 mp3 批量转成设备能播的 ogg/opus（16kHz 单声道），文件名不变（<code>jacket.ogg</code>）。</li>
+  <li><b>上传</b>：用电脑浏览器打开管理网页的「发音」栏，一次选中所有 ogg 上传。设备按文件名对上单词，存到 TF 卡。</li>
+</ol>
+<p><b>结果都是「一个单词一个音频文件」</b>，不是把所有词合成到一个音频里。设备要按词分别播放、计数，所以必须一词一个文件，文件名就是单词。</p>
+<div class="scroll"><table>
+<tr><th></th><th>单条模式</th><th>批量模式（推荐）</th></tr>
+<tr><td>怎么做</td><td>输入一个词，点合成，导出；7 个词做 7 次</td><td>导入 7 个 txt，一次合成</td></tr>
+<tr><td>文件名</td><td>tts-vue 用时间命名（源码里是 <code>当前时间.mp3</code>），要手动改名成 <code>jacket.mp3</code></td><td>自动和 txt 同名：<code>jacket.mp3</code></td></tr>
+<tr><td>格式</td><td>mp3 或 wav</td><td>mp3</td></tr>
+</table></div>
+<p class="note">两种都能用：单条模式改好文件名，后面的「转格式 → 上传」一样走。一周 7 个词，批量模式省掉改名。一周的流程：网页上排好词 → 脚本生成 txt → tts-vue 批量合成 → 脚本转格式 → 网页上传。</p>
+<h3>字母发音：26 个单独的音频，编进固件（琼哥定：字母单独做）</h3>
+<p>26 个字母各一个文件（<code>A.ogg</code> … <code>Z.ogg</code>），做一次就永远不变，所以<b>编进固件</b>，不放 TF 卡：卡读不出来时也能拼读，也不用上传。来源用 tts-vue 合成一次（<code>A.txt</code> 里写 <code>A</code>），和单词同一个声音。一共约 0.1–0.2MB，固件放得下。</p>
+<p class="note">单个字母读得对不对（比如 <code>A</code> 会不会读成冠词「呃」），阶段 0 要先听一遍。不对就在 txt 里换个写法再合成，比如 <code>A.</code>，或者直接写读音 <code>ay</code>。</p>
+<h3>tts-vue 的风险和退路</h3>
+<ul>
+  <li>琼哥已实测可用（2026-12-07）。但它最后一版是 2023-08 发布的，用的是微软的非官方免费接口，以后可能失效。</li>
+  <li>连不上的话，按顺序退：
+    <ol>
+      <li>在 tts-vue 里填 Azure 的 Key（要注册微软 Azure，有免费额度）；</li>
+      <li>换同一作者 2026 年的 tts-vue-next（有 Apple 芯片版本，批量功能待核对）；</li>
+      <li>换别的 TTS。只要能导出音频文件，后面的「转格式 → 上传」流程都不用变。</li>
+    </ol>
+  </li>
+</ul>
+<h3>从哪里上传更顺手</h3>
+<p>合成出来的文件在电脑上，所以<b>直接用电脑浏览器打开管理网页上传最顺手</b>：设置页上会显示网址，电脑和设备连同一个 WiFi 就能打开。手机也能上传，但要先把文件弄到手机上。还有一个办法：把 TF 卡拔下来，用读卡器在电脑上直接拷进去（阶段 1 网页还没做好时就用这个）。</p>
+<h3>为什么转格式放在电脑上</h3>
+<p class="note">设备现有的播放通路只认 ogg/opus。让设备自己去解 WAV、MP3 也能做，但要在固件里新接一条播放通路，还得额外验证。在电脑上转一下只需要一条命令，固件最简单。代价是电脑要装一次 ffmpeg。</p>
+<h3>管理网页上的检查</h3>
+<ul>
+  <li>列出本周和下周计划里<b>还没有发音</b>的词，提醒家长补上。</li>
+  <li>上传时检查格式：不是 ogg/opus，或者大于 200KB，就拒收并提示。</li>
+  <li>可以「在设备上试听」某个词。</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="settings">6. 设置页</h2>
+<div class="card">
+<p>左边是选项列表，右边是管理二维码。KEY 移光标，BOOT 执行。</p>
+<div class="scroll"><table>
+<tr><th>项</th><th>BOOT</th><th>说明</th></tr>
+<tr><td>管理网页</td><td>无（二维码一直显示）</td><td>二维码 = <code>http://设备IP/</code>，下面同时用文字显示网址，方便电脑输入。打开后要输入 PIN 码</td></tr>
+<tr><td>音量</td><td>在 30 / 50 / 70 / 90 之间切换，并试读一个字母</td><td>断电保存</td></tr>
+<tr><td>重新配网</td><td>进入小智原有的配网模式</td><td>换路由器时用</td></tr>
+<tr><td>设备信息</td><td>无</td><td>WiFi 名、IP、电量、固件版本、TF 卡（已插 / 没插、剩余空间）、缺发音的词数</td></tr>
+</table></div>
+<p class="note">设置页不放「换口令」「恢复出厂」。PIN 码的做法见第 7 节。</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="web">7. 管理网页</h2>
+<div class="card">
+<p><b>形式</b>：网页由设备自己提供，手机或电脑连同一个 WiFi 打开（需求.md 已定，沿用 v1 的设计）。网页文件编进固件，不依赖外网。不在家时改不了。</p>
+<p><b>安全：PIN 码（琼哥定）</b></p>
+<ul>
+  <li>打开管理网页先输 6 位 PIN 码，PIN 由琼哥设定。PIN <b>不写进任何会提交到 git 的文件</b>，包括这份方案；它放在 <code>xiaozhi/main/desk/desk_secrets.h</code>（已核对，被 <code>.gitignore</code> 排除），和天气 Key 放在一起。改 PIN 要重新编译刷机。</li>
+  <li>输对一次后，这台手机或电脑的浏览器会记住 30 天（默认值），不用每次都输。</li>
+  <li>连续输错 5 次，锁 1 分钟（默认值），防止有人一个个试。</li>
+  <li>只在家里局域网能访问；设备不对外网开放。</li>
+</ul>
+<div class="scroll"><table>
+<tr><th>栏目</th><th>功能</th></tr>
+<tr><td>今天</td><td>今天的待办：临时加、删、勾；手动加减星星；临时放开对话（只限今天）</td></tr>
+<tr><td>待办模板</td><td>周一到周日每天一套模板（v1 规则），可以设置休息日</td></tr>
+<tr><td>单词周计划</td><td>按「单词周」（周四到下周三）编辑：一般 7 个词（英文 + 中文），拖动排顺序，第 1 个是周四的重点词，依次往后；可以提前排下一周。旁边显示每个词有没有发音文件</td></tr>
+<tr><td>发音</td><td>批量上传发音文件；列出缺发音的词；试听</td></tr>
+</table></div>
+<h3>输入校验</h3>
+<ul>
+  <li>英文只允许字母、空格、<code>-</code>、<code>'</code>，最长约 14 个字母（单词页按长度用 84 / 60 / 44px 字号）。</li>
+  <li>中文检查是不是都在设备字库里，不在就当场提示，避免屏幕上显示成方块。</li>
+  <li>待办一天最多 8 条（需求.md 已定）。</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="data">8. 存储：TF 卡</h2>
+<div class="card">
+<p>NVS 只有 16KB，还要和小智的配置共用，放不下模板、周计划和发音文件。用 TF 卡就不用改分区，也不用整片擦除 flash、重新配网。</p>
+<div class="scroll"><table>
+<tr><th>数据</th><th>放哪</th><th>理由</th></tr>
+<tr><td>今天哪些已打勾、星星、连续天数</td><td><b>NVS</b>（和现在一样）</td><td>数据小，而且最要紧。TF 卡出问题时，孩子的星星也不会丢</td></tr>
+<tr><td>设置（音量）</td><td>NVS</td><td>数据小</td></tr>
+<tr><td>管理网页的 PIN 码</td><td>固件（<code>desk_secrets.h</code>，不进 git）</td><td>由琼哥设定，改了要重新刷机</td></tr>
+<tr><td>26 个字母的发音</td><td>固件</td><td>固定不变，卡坏了也能拼读</td></tr>
+<tr><td>待办模板、单词周计划（保留以前各周，方便回看）</td><td>TF 卡（JSON 文件）</td><td>会越来越多</td></tr>
+<tr><td>发音文件</td><td>TF 卡 <code>/words/</code>、<code>/letters/</code></td><td>每个词几 KB，数量不限</td></tr>
+</table></div>
+<ul>
+  <li><b>卡的要求</b>：8–32GB，格式化成 FAT32，选正规品牌。容量用不完，要的是稳定。</li>
+  <li><b>写入安全</b>：先写临时文件，再替换正式文件，断电不丢（需求.md 已定）。</li>
+  <li><b>旧的周计划</b>：不再复习，留着只为回看；发音文件同理，卡空间够，不自动删。</li>
+</ul>
+<div class="callout"><b>卡读不出来时</b>（一定会插卡，但卡会松、会坏）：设备照常开机；待办用固件里的默认模板（就是现在这套），星星照常累计；单词页显示「读不到 TF 卡」；设置页标红。只做这一种提示，不另做降级功能。<br>
+板子没有插卡检测脚，所以插拔卡之后要<b>重启</b>才能识别。</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="questions">9. 待定问题</h2>
+<p class="note">全部已回复（2026-12-07），见开头的各版变化记录。</p>
+
+<!-- ============================================================ -->
+<h2 id="phases">10. 分阶段刷机计划</h2>
+<p class="note">每个阶段都能单独刷机使用。每个阶段开工前，先改需求.md 和效果图给你看。</p>
+<div class="scroll"><table>
+<tr><th>阶段</th><th>内容</th><th>刷完能用到</th><th>你要做的</th></tr>
+<tr><td><b>0</b> 验证</td><td>一个只用来验证的小固件，验证第 1 节里标 🔶 的：
+  <ol style="margin:4px 0 0;padding-left:18px">
+    <li>TF 卡挂载和读写</li>
+    <li>从卡里读 ogg 并播放；连续播放「整词 → 字母 → 整词」，按键能马上停</li>
+    <li>朗读时会不会误触发唤醒词</li>
+    <li>设备上跑网页服务，手机和电脑都能打开，并能上传文件</li>
+  </ol>
+  任何一项不通过，先改方案再继续</td><td>（不给孩子用）</td><td>装 tts-vue、Homebrew、ffmpeg；合成几个词和 26 个字母；刷机试听</td></tr>
+<tr><td><b>1</b></td><td>单词页磨耳朵（一周 7 词、每天重点词 10 遍、其他 3 遍）；「读单词」自动打勾；单词页解锁；删掉「考考我」和旧的单词工具。词表还在 <code>words_list.inc</code>，发音文件用读卡器拷进 TF 卡</td><td>单词页会读、会拼；读完自动打卡</td><td>合成这周的词，拷进卡；编译刷机</td></tr>
+<tr><td><b>2</b></td><td>设置页（二维码、音量、配网、设备信息）；管理网页 PIN 码登录；管理网页的「今天」和「待办模板」；模板改存 TF 卡</td><td>家长用手机改待办</td><td>编译刷机</td></tr>
+<tr><td><b>3</b></td><td>管理网页的「单词周计划」和「发音」上传；词表改存 TF 卡（不再用 <code>words_list.inc</code>）</td><td>家长用手机排每周单词，用电脑上传发音</td><td>编译刷机</td></tr>
+<tr><td><b>4</b></td><td>宠物页（细节以后定，受解锁规则限制）</td><td>宠物</td><td>—</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="impact">11. 对现有文档和代码的影响</h2>
+<div class="card">
+<h3>方案确认后要改的文档</h3>
+<ul>
+  <li><code>docs/需求.md</code>：
+    <ul>
+      <li>翻页顺序加上设置页。</li>
+      <li>第 41 行「别的页面 BOOT 开始对话」改成按页面区分。</li>
+      <li>第 2 节加「读单词」待办。</li>
+      <li>第 3 节去掉「单词页锁住」「考考我」和 <code>get_today_words</code>，改成循环拼读和发音上传。</li>
+      <li>第 4 节角色设定里删掉考考我。</li>
+      <li>新增「设置页」「管理网页」「存储」三节。</li>
+    </ul>
+  </li>
+  <li><code>docs/hardware.md</code>：TF 卡从「待核对」改成已核对的引脚（实物确认后）。</li>
+  <li><code>docs/决策记录.md</code>：记下单词页解锁、去掉考试、发音改为电脑合成上传、用 TF 卡不改分区的原因。</li>
+  <li><code>docs/界面/</code>：改 <code>单词页.html</code>；新增 <code>设置页.html</code>、管理网页的手机效果图。</li>
+  <li><code>docs/刷机.md</code>：加「合成发音 → 转格式 → 上传或拷卡」的步骤。</li>
+</ul>
+<h3>会动到的代码（只列范围，确认前不改）</h3>
+<ul>
+  <li><code>xiaozhi/main/desk/</code>：
+    <ul>
+      <li><code>desk.cc</code>：单词页、设置页、朗读、解锁规则。</li>
+      <li><code>todo.*</code>：加自动打勾的待办类型。</li>
+      <li><code>words.*</code>：词表改从 TF 卡读。</li>
+      <li>新增朗读、TF 卡存储、网页服务模块。</li>
+    </ul>
+  </li>
+  <li><code>xiaozhi/main/boards/waveshare/esp32-s3-rlcd-4.2/</code>：<code>config.h</code> 加 TF 卡引脚，板子初始化时挂载 TF 卡。</li>
+  <li><code>sdkconfig</code>：打开二维码组件。</li>
+  <li><code>xiaozhi/main/application.cc</code>：只改注释。</li>
+  <li><code>tools/</code>：新增一个脚本，负责「单词 → 每词一个 txt」和「mp3 → ogg 批量转换」两步。</li>
+  <li>不改分区表。</li>
+</ul>
+</div>
+
+</main>
+</body>
+</html>

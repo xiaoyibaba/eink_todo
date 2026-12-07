@@ -17,7 +17,7 @@
 | 电池 | 可选 18650 版本；容量、充电电流 | **待核对** |
 | 按键 | BOOT = GPIO0，小智用它：单击进入或退出对话，双击开关回声消除。**KEY = GPIO18**（低电平有效，内部上拉），小智没用。PWR 是硬件电源键 | BOOT 来自小智源码；KEY 来自微雪示例 `07_Audio_Test/button_bsp.c` |
 | I2C 设备 | 共用一组 I2C：SDA=GPIO13，SCL=GPIO14。ES8311 / ES7210（音频）、PCF85063 RTC（0x51）、SHTC3（0x70） | 微雪示例 04、05；SHTC3 读数偏高，示例里减 4℃ |
-| TF 卡 | 犀客固件支持 TF 卡音乐，推测有卡槽 | **待核对** |
+| TF 卡 | microSD 卡槽，SDMMC **1 线**模式：CMD=GPIO21，CLK=GPIO38，D0=GPIO39，最高 20MHz；**没有插卡检测脚**（只能开机时挂载，插拔后要重启）。这 3 个脚小智的板子代码没占用 | Zephyr 板子定义 `boards/waveshare/esp32s3_rlcd_4_2`（2026-12-07 核对）；实物插卡读写**待实测**（阶段 0） |
 | 刷新速度、功耗 | 官方只说"比墨水屏快、低功耗" | **待实测** |
 
 ## 开发环境
@@ -33,3 +33,4 @@
 - 微雪小智教程（含支持板卡表）：https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.75/ESP32-AI-Tutorials
 - 产品页：https://www.waveshare.net/shop/ESP32-S3-RLCD-4.2.htm
 - 犀客 X1（同一块板子上的闭源固件，可参考外壳和功能）：https://xiketeck.com/zh/downloads
+- Zephyr 板子定义（含 TF 卡引脚）：https://github.com/zephyrproject-rtos/zephyr/tree/main/boards/waveshare/esp32s3_rlcd_4_2

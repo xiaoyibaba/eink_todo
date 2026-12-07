@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设置页设计稿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #fff; --ink: #000; --bg: #e8e8e8; --note: #555; }
+  body { margin: 0; padding: 24px 16px; background: var(--bg); font-family: "Noto Sans SC", "PingFang SC", sans-serif; color: #222; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 28px 0 8px; }
+  p { margin: 4px 0 16px; color: var(--note); font-size: 14px; line-height: 1.6; max-width: 800px; }
+  .screen { width: 800px; max-width: 100%; aspect-ratio: 4 / 3; background: var(--paper); box-shadow: 0 2px 12px rgba(0,0,0,.15); border: 6px solid #333; border-radius: 6px; }
+  .screen svg { width: 100%; height: 100%; display: block; }
+  .num { font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif; font-weight: 600; }
+  .zh { font-family: "Noto Sans SC", "PingFang SC", sans-serif; }
+  ul { font-size: 14px; color: var(--note); line-height: 1.8; padding-left: 20px; max-width: 800px; }
+  table { font-size: 14px; color: #333; border-collapse: collapse; margin: 8px 0 16px; background: #fff; }
+  td, th { border: 1px solid #bbb; padding: 4px 10px; text-align: left; }
+</style>
+</head>
+<body>
+<h1>设置页设计稿（400×300 横屏，按 2 倍放大显示）</h1>
+<p>2026-12-07 按 <a href="../优化方案.html">优化方案</a>第 8 版画。和其他页面同一套规则：只有黑白两色；中文 30px / 22px，数字用 Montserrat。左边是选项列表，光标行整行反色（同待办页）；右边显示光标所在项的内容。</p>
+
+<table>
+  <tr><th>按键（设置页）</th><th>作用</th></tr>
+  <tr><td>KEY 短按</td><td>光标下移；光标在最后一项时再按 → 翻到时钟页</td></tr>
+  <tr><td>BOOT 短按</td><td>执行光标所在项：音量换一档、进入配网；「管理网页」「设备信息」按了没反应</td></tr>
+  <tr><td>说「你好小智」</td><td>同时钟页（受对话限制）</td></tr>
+</table>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="mono" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="discrete" tableValues="0 1"/>
+        <feFuncG type="discrete" tableValues="0 1"/>
+        <feFuncB type="discrete" tableValues="0 1"/>
+      </feComponentTransfer>
+    </filter>
+
+    <g id="status">
+      <rect x="6" y="5" width="58" height="25" rx="4" fill="#000"/>
+      <text x="35" y="25" text-anchor="middle" class="zh" font-size="20" font-weight="500" fill="#fff">设置</text>
+      <g transform="translate(262,8)" fill="none" stroke="#000" stroke-width="2">
+        <path d="M2 7 H7 L13 2 V18 L7 13 H2 Z" fill="#000" stroke="none"/>
+        <path d="M16 6 Q19 10 16 14"/>
+        <path d="M19 3 Q24 10 19 17"/>
+      </g>
+      <g transform="translate(294,8)" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round">
+        <path d="M1 7 Q12 -2 23 7"/>
+        <path d="M5 11 Q12 5 19 11"/>
+        <path d="M9 15 Q12 12.5 15 15"/>
+        <circle cx="12" cy="18" r="1.6" fill="#000" stroke="none"/>
+      </g>
+      <text x="356" y="25" text-anchor="end" class="num" font-size="17" fill="#000">86%</text>
+      <g transform="translate(360,10)">
+        <rect x="0" y="0" width="30" height="15" rx="2" fill="none" stroke="#000" stroke-width="2"/>
+        <rect x="30" y="4.5" width="3" height="6" fill="#000"/>
+        <rect x="3" y="3" width="5" height="9" fill="#000"/>
+        <rect x="9.5" y="3" width="5" height="9" fill="#000"/>
+        <rect x="16" y="3" width="5" height="9" fill="#000"/>
+        <rect x="22.5" y="3" width="4" height="9" fill="#000"/>
+      </g>
+      <line x1="0" y1="35" x2="400" y2="35" stroke="#000" stroke-width="2"/>
+      <!-- 左右分栏线 -->
+      <line x1="150" y1="35" x2="150" y2="300" stroke="#000" stroke-width="2"/>
+    </g>
+
+    <!-- 示意二维码（真机由 LVGL 二维码组件生成） -->
+    <g id="qr" fill="#000">
+      <rect x="0" y="0" width="35" height="35"/><rect x="5" y="5" width="25" height="25" fill="#fff"/><rect x="10" y="10" width="15" height="15"/>
+      <rect x="85" y="0" width="35" height="35"/><rect x="90" y="5" width="25" height="25" fill="#fff"/><rect x="95" y="10" width="15" height="15"/>
+      <rect x="0" y="85" width="35" height="35"/><rect x="5" y="90" width="25" height="25" fill="#fff"/><rect x="10" y="95" width="15" height="15"/>
+      <rect x="45" y="0" width="10" height="10"/><rect x="60" y="5" width="5" height="15"/><rect x="45" y="20" width="15" height="5"/>
+      <rect x="45" y="45" width="10" height="10"/><rect x="65" y="40" width="15" height="10"/><rect x="0" y="45" width="10" height="5"/>
+      <rect x="15" y="55" width="20" height="5"/><rect x="40" y="65" width="5" height="20"/><rect x="55" y="60" width="10" height="10"/>
+      <rect x="85" y="45" width="10" height="15"/><rect x="100" y="50" width="20" height="5"/><rect x="75" y="70" width="15" height="5"/>
+      <rect x="105" y="65" width="10" height="15"/><rect x="50" y="90" width="15" height="5"/><rect x="45" y="105" width="10" height="15"/>
+      <rect x="70" y="95" width="5" height="20"/><rect x="85" y="90" width="20" height="10"/><rect x="95" y="105" width="25" height="5"/>
+      <rect x="80" y="110" width="10" height="10"/><rect x="5" y="70" width="10" height="10"/><rect x="25" y="70" width="5" height="10"/>
+    </g>
+  </defs>
+</svg>
+
+<h2>① 光标在「管理网页」：右边显示二维码</h2>
+<div class="screen">
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#mono)">
+    <rect width="400" height="300" fill="#fff"/>
+    <use href="#status"/>
+    <rect x="0" y="44" width="149" height="48" fill="#000"/>
+    <text x="16" y="77" class="zh" font-size="30" fill="#fff">管理网页</text>
+    <text x="16" y="129" class="zh" font-size="30" fill="#000">音量</text>
+    <text x="16" y="181" class="zh" font-size="30" fill="#000">重新配网</text>
+    <text x="16" y="233" class="zh" font-size="30" fill="#000">设备信息</text>
+
+    <use href="#qr" transform="translate(215,48)"/>
+    <text x="275" y="200" text-anchor="middle" class="zh" font-size="22" fill="#000">手机扫码，或在电脑打开</text>
+    <text x="275" y="232" text-anchor="middle" class="num" font-size="22" fill="#000">192.168.1.23</text>
+    <text x="275" y="268" text-anchor="middle" class="zh" font-size="22" fill="#000">要连同一个 WiFi</text>
+  </g>
+</svg>
+</div>
+
+<h2>② 光标在「音量」：BOOT 换一档并试读一个字母</h2>
+<div class="screen">
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#mono)">
+    <rect width="400" height="300" fill="#fff"/>
+    <use href="#status"/>
+    <text x="16" y="77" class="zh" font-size="30" fill="#000">管理网页</text>
+    <rect x="0" y="96" width="149" height="48" fill="#000"/>
+    <text x="16" y="129" class="zh" font-size="30" fill="#fff">音量</text>
+    <text x="16" y="181" class="zh" font-size="30" fill="#000">重新配网</text>
+    <text x="16" y="233" class="zh" font-size="30" fill="#000">设备信息</text>
+
+    <text x="275" y="140" text-anchor="middle" class="num" font-size="84" fill="#000">70</text>
+    <!-- 四档：30 50 70 90 -->
+    <g stroke="#000" stroke-width="2">
+      <rect x="203" y="170" width="30" height="16" fill="#000"/>
+      <rect x="239" y="170" width="30" height="16" fill="#000"/>
+      <rect x="275" y="170" width="30" height="16" fill="#000"/>
+      <rect x="311" y="170" width="30" height="16" fill="#fff"/>
+    </g>
+    <text x="275" y="240" text-anchor="middle" class="zh" font-size="22" fill="#000">按 BOOT 换一档</text>
+  </g>
+</svg>
+</div>
+
+<h2>③ 光标在「重新配网」</h2>
+<div class="screen">
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#mono)">
+    <rect width="400" height="300" fill="#fff"/>
+    <use href="#status"/>
+    <text x="16" y="77" class="zh" font-size="30" fill="#000">管理网页</text>
+    <text x="16" y="129" class="zh" font-size="30" fill="#000">音量</text>
+    <rect x="0" y="148" width="149" height="48" fill="#000"/>
+    <text x="16" y="181" class="zh" font-size="30" fill="#fff">重新配网</text>
+    <text x="16" y="233" class="zh" font-size="30" fill="#000">设备信息</text>
+
+    <text x="275" y="92" text-anchor="middle" class="zh" font-size="22" fill="#000">当前 WiFi</text>
+    <text x="275" y="130" text-anchor="middle" class="num" font-size="28" fill="#000">Home-5G</text>
+    <text x="275" y="196" text-anchor="middle" class="zh" font-size="22" fill="#000">换路由器时用</text>
+    <text x="275" y="230" text-anchor="middle" class="zh" font-size="22" fill="#000">按 BOOT 进入配网</text>
+  </g>
+</svg>
+</div>
+
+<h2>④ 光标在「设备信息」（TF 卡读不到时这一行反色提醒）</h2>
+<div class="screen">
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#mono)">
+    <rect width="400" height="300" fill="#fff"/>
+    <use href="#status"/>
+    <text x="16" y="77" class="zh" font-size="30" fill="#000">管理网页</text>
+    <text x="16" y="129" class="zh" font-size="30" fill="#000">音量</text>
+    <text x="16" y="181" class="zh" font-size="30" fill="#000">重新配网</text>
+    <rect x="0" y="200" width="149" height="48" fill="#000"/>
+    <text x="16" y="233" class="zh" font-size="30" fill="#fff">设备信息</text>
+
+    <g class="zh" font-size="22" fill="#000">
+      <text x="164" y="70">IP</text>      <text x="390" y="70" text-anchor="end" class="num">192.168.1.23</text>
+      <text x="164" y="106">电量</text>    <text x="390" y="106" text-anchor="end" class="num">86%</text>
+      <text x="164" y="142">固件</text>    <text x="390" y="142" text-anchor="end" class="num">2.6.0-desk</text>
+      <text x="164" y="178">TF 卡</text>   <text x="390" y="178" text-anchor="end">剩 <tspan class="num">7.2</tspan> GB</text>
+      <text x="164" y="214">缺发音</text>  <text x="390" y="214" text-anchor="end"><tspan class="num">1</tspan> 个词</text>
+    </g>
+    <!-- TF 卡读不到时的样子（示意） -->
+    <rect x="158" y="232" width="236" height="40" rx="6" fill="#000"/>
+    <text x="276" y="260" text-anchor="middle" class="zh" font-size="22" fill="#fff">读不到 TF 卡，插好后重启</text>
+  </g>
+</svg>
+</div>
+
+<ul>
+  <li><b>左栏</b>：4 项，30px 字，每行 52px；光标行整行反色（同待办页）。进入设置页时光标在「管理网页」。</li>
+  <li><b>右栏</b>：随光标变。二维码内容是 <code>http://设备IP/</code>，打开后输 PIN 码（PIN 不显示在设备上）。没连上 WiFi 时，右栏显示「还没连上 WiFi」，不显示二维码。</li>
+  <li><b>音量</b>：30 / 50 / 70 / 90 四档，循环切换，断电保存；每切一档试读一个字母，听一下大小。</li>
+  <li><b>设备信息</b>：IP、电量、固件版本、TF 卡剩余空间、本周缺发音的词数。WiFi 名在「重新配网」里显示。④ 最下面的黑条只在读不到 TF 卡时出现，正常时不显示。</li>
+  <li><b>没做的</b>：恢复出厂、换口令（琼哥定，2026-12-07）。</li>
+</ul>
+</body>
+</html>
